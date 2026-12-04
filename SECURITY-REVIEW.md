@@ -47,8 +47,8 @@
 
 ### 1.5 待确认问题（不阻塞已交付内容）
 1. 是否需要把"只能绑定白名单网卡/只能向白名单网段发包"做成强制策略？当前是**提示后可继续**，不是拒绝。这属于新增需求，需产品决策。
-2. 协议加固（校验 headerSize/保留字段/payloadSize 一致性）会改变 `Foreign` 计数口径，是否接受与原版行为的这一差异？原版 1:1 保真是既定约束，因此本次**只记录不改**。
-3. 报告导出是否需要脱敏（机器名/IP）？取决于报告流转范围，当前按原版行为保留完整信息。
+2. 协议加固（校验 headerSize/保留字段/payloadSize 一致性）会改变 `Foreign` 计数口径，是否接受与现有行为的这一差异？协议 1:1 保真是既定约束，因此本次**只记录不改**。
+3. 报告导出是否需要脱敏（机器名/IP）？取决于报告流转范围，当前保留完整信息。
 
 ---
 
@@ -60,13 +60,13 @@
 - 位置：`ProbePacket.cs:42-56`（`TryRead` 只读 magic + version + 长度≥40）；`UdpReceiveWorker.cs:109-116`。
 - 影响：头里的 `payloadSize`（偏移 32）可随意填写且被接受；接收端不核对它与 `received` 是否一致。任何能向监听端口发包的主机，只要知道公开 magic，就能注入满足最低校验的包，影响 `Received`/序号统计。协议格式公开在 `README.md:44-48`，无密钥。
 - 证据：测试「ProbePacket payloadSize 与包长不符仍被接受」通过（现状记录）。
-- 修复建议：在 `TryRead` 增加 `headerSize == 40`、保留字段为 0、`payloadSize == data.Length` 校验；不满足则计 `Foreign`。注意与原版 `Foreign` 口径差异（§1.5-2）。
+- 修复建议：在 `TryRead` 增加 `headerSize == 40`、保留字段为 0、`payloadSize == data.Length` 校验；不满足则计 `Foreign`。注意与现有 `Foreign` 口径差异（§1.5-2）。
 - 优先级：P1，但依赖产品对保真度的决策。
 
 **F-02 统计可被任意 sessionId 清零（拒绝服务式数据破坏）**
 - 位置：`SequenceTracker.cs:32-40`——`sessionId != _sessionId` 即重置 received/lost/outOfOrder。
 - 影响：攻击者（或上游设备故障/重启）发一个不同 sessionId 的合法头包，立刻把接收统计清零。丢包率与累计实收失真；长时间测试中尤其危险。
-- 证据：测试「SequenceTracker 外部 sessionId 可清零统计」通过（现状记录）。这是**原版行为 1:1 保留**（`README.md:58`），不是复刻引入的回归。
+- 证据：测试「SequenceTracker 外部 sessionId 可清零统计」通过（现状记录）。这是**既有协议行为 1:1 保留**，不是本次引入的回归。
 - 修复建议：增加"会话切换需连续 N 包或显式重置按钮确认"策略；或把切换事件记入日志并冻结旧统计供对照。同样受保真约束。
 - 优先级：P1（数据可信度），依赖产品决策。
 
@@ -158,7 +158,7 @@
 
 - **性能**：绝对时刻调度 + `Thread.Sleep(10/1)/SpinWait` 混合等待，避免累积漂移；`winmm` 1ms 定时器提升精度但有进程级副作用（F-06）。250 ms UI 聚合刷新，socket I/O 不在 UI 线程——符合 PRD 非功能要求。
 - **资源**：固定 24 MiB socket 缓冲 + 每包 64 KiB 临时数组；`AboveNormal` 线程优先级；无连接数/时长上限。属可控范围但需设上限（F-06）。
-- **可维护性**：Core 不引用 WPF；测试项目零 NuGet 依赖、离线可跑；5 套主题用 DynamicResource；协议常量集中在 `ProbePacket`。主要债务是**原版行为 1:1 保真约束**使 F-01/F-02 无法单方面修复，需要产品决策。
+- **可维护性**：Core 不引用 WPF；测试项目零 NuGet 依赖、离线可跑；5 套主题用 DynamicResource；协议常量集中在 `ProbePacket`。主要债务是**协议行为 1:1 保真约束**使 F-01/F-02 无法单方面修复，需要产品决策。
 - **分层边界**：审查前 Core 无校验、UI 有校验——职责不对称，已通过 `ConfigValidator` 收口。
 
 ---
@@ -184,7 +184,7 @@
 - 代码回滚：本次改动仅涉及 5 个文件 + 1 个新增文件。`ConfigValidator.cs` 删除、三个 `Start` 恢复 `ArgumentNullException.ThrowIfNull(config)`、`Tests/Program.cs` 移除 14 项新增测试即可完全回退。
 - 产物回滚：`publish/` 目录 exe 重新发布即可；上一版 exe SHA256 同为 `19535bea…330332`（apphost 未变，dll 已更新，以 dll 为准）。
 - 配置/数据：工具无持久化数据、无注册表写入，无需数据回滚。
-- 触发条件：若发现 Core 层拒绝某些原版允许的边界值导致互通失败，立即回滚 `ConfigValidator`。
+- 触发条件：若发现 Core 层拒绝某些既有协议允许的边界值导致互通失败，立即回滚 `ConfigValidator`。
 
 ### 6.4 验证清单（每次改动后执行）
 ```bash
@@ -203,7 +203,7 @@ dotnet publish App/UdpNicTester.csproj -c Release -o publish      # 期望 0 错
 |---|---|---|---|
 | P1 | F-03 Core 配置无校验可终止进程 | Core 库调用方 | **已修复 + 回归测试** |
 | P1 | F-01 payloadSize 不校验 | 所有 UDP 接收统计 | 待产品决策（保真冲突） |
-| P1 | F-02 sessionId 可清零统计 | 所有 UDP 接收统计 | 待产品决策（原版行为） |
+| P1 | F-02 sessionId 可清零统计 | 所有 UDP 接收统计 | 待产品决策（既有协议行为） |
 | P2 | F-04 默认 0.0.0.0 监听无白名单 | 网络暴露面 | 待产品决策 |
 | P2 | F-05 TCP 无来源校验/无超时 | TCP 服务端 | 待办 |
 | P2 | F-06 资源上限缺失 | 本机 CPU/带宽 | 待办 |

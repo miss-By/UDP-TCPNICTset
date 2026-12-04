@@ -95,7 +95,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- 黄色警告框（原版视觉） -->
+                <!-- 黄色警告框 -->
                 <Border Grid.Row="0" Margin="0,0,0,8" Padding="8,6"
                         Background="#33FFC107" BorderBrush="#66FFB300" BorderThickness="1" CornerRadius="4">
                     <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Foreground}"
@@ -119,7 +119,7 @@
                                     <Button Content="作为接收网卡" Click="UseAsReceiver_Click" Padding="6,4"/>
                                 </StackPanel>
                             </DockPanel>
-                            <!-- 原版三行网卡条目：名称 / 描述 / IP+状态+速率 -->
+                            <!-- 三行网卡条目：名称 / 描述 / IP+状态+速率 -->
                             <ListBox x:Name="NicList"
                                      Background="Transparent" Foreground="{DynamicResource Foreground}"
                                      BorderBrush="{DynamicResource BorderBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

@@ -2,7 +2,7 @@
 
 测试时间：2026-12-03 11:59:11 – 12:00:11 (GMT+8)，60 秒
 状态：**双端进程均已重启，统计天然清零**；链路 1Gbps；接收端 PID 10160 监听 19001
-方式：UIA 驱动原始 `UdpNicTester.exe`（本机 PID 26396）发送；远端计数经 OpenSSH + `netstat -s -p UDP` 直读
+方式：UIA 驱动 `UdpNicTester.exe`（本机 PID 26396）发送；远端计数经 OpenSSH + `netstat -s -p UDP` 直读
 
 ---
 

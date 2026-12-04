@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         _timer.Start();
 
         LoadNics();
-        // 默认值来自双进程实测时 UIA 读取的原始 exe 控件初值（2026-12-02）
+        // 默认值来自双进程实测时 UIA 读取的控件初值（2026-12-02）
         SizeBox.Text = "1200";
         IntervalBox.Text = "0.667";
         BurstBox.Text = "100";

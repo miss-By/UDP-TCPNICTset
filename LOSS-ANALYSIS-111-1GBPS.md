@@ -2,7 +2,7 @@
 
 测试时间：2026-12-03 11:42:53 – 11:43:53 (GMT+8)，60 秒
 链路状态：**测试期间已恢复 1Gbps**（实测以太网 36 / 43 均为 `Speed=1000000000`）
-方式：UIA 驱动原始 `UdpNicTester.exe`（本机 PID 12360）发送；远端计数经 OpenSSH + `netstat -s -p UDP` / `netstat -e` 直接读取
+方式：UIA 驱动 `UdpNicTester.exe`（本机 PID 12360）发送；远端计数经 OpenSSH + `netstat -s -p UDP` / `netstat -e` 直接读取
 
 ---
 

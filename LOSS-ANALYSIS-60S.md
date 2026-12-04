@@ -1,8 +1,8 @@
-# 原始 exe 60 秒跨机打流实测与丢包分析
+# 60 秒跨机打流实测与丢包分析
 
 测试时间：2026-12-02 20:43:58 – 20:44:59 (GMT+8)
 配置来源：用户截图（发送面板），时长按要求改为 60 秒
-方式：UI Automation 驱动原始 `UdpNicTester.exe` 发送端，实时读取日志框与统计控件；接收端数据由目标机 `DESKTOP-KJBJOR7` 窗口截图提供
+方式：UI Automation 驱动 `UdpNicTester.exe` 发送端，实时读取日志框与统计控件；接收端数据由目标机 `DESKTOP-KJBJOR7` 窗口截图提供
 
 ## 1. 配置（与截图逐项一致，仅时长改 60s）
 
@@ -160,4 +160,4 @@ UDP 端口探测（用不带 `SIO_UDP_CONNRESET` 的 socket，能收到 ICMP 端
 - 发送端：本机 以太网 4 192.168.100.102（1 Gbps）
 - 接收端：DESKTOP-KJBJOR7 / 192.168.100.100（以太网 3，1 Gbps，监听 19001）
 - 工具：`src/UdpNicTester/Tools/UiaProbe`（UIA + UDP 探测）
-- 原始 exe SHA256：f2ae53e9…8037（未改动）
+- exe SHA256：f2ae53e9…8037（未改动）

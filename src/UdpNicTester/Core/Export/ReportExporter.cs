@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace UdpNicTester.Core.Export;
 
-/// <summary>复刻原“复制报告”文本格式，并新增 CSV / JSON 导出（不改动原格式）。</summary>
+/// <summary>沿用既有“复制报告”文本格式，并新增 CSV / JSON 导出（不改动原格式）。</summary>
 public sealed record ReportData(
     string MachineName,
     DateTimeOffset Time,

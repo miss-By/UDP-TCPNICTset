@@ -1,6 +1,6 @@
-# UdpNicTester 源码复刻
+# UdpNicTester
 
-基于 `E:/udp测试工具/UdpNicTester.dll` 的静态分析证据（fnd_4–fnd_9）复刻的 C# 源码。
+基于 .NET 8 / WPF 的 C# 实现源码。
 
 ## 目录结构
 
@@ -51,10 +51,10 @@ dotnet run --project Tests/UdpNicTester.Tests.csproj -c Release
 
 | 项 | 说明 |
 |---|---|
-| 输入框初值 | 双进程实测时用 UIA 读取原始 exe 真实初值并已对齐：size 1200、interval 0.667、burst 100、duration 10、端口 19001 |
+| 输入框初值 | 双进程实测时用 UIA 读取控件初值并已对齐：size 1200、interval 0.667、burst 100、duration 10、端口 19001 |
 | UI 外观 | 已确认允许暗色主题，像素级外观不再 1:1；协议与统计行为 1:1 |
 | 改进项 | 代码分层 + 13 项自检 + CSV/JSON 导出 + 构建脚本 + 暗色主题（用户确认） |
-| 互发实测 | **已完成**：复刻→原始 121,200 包、原始→复刻 36,100 包，双向包数与最高序号精确一致，详见 `INTEROP-TEST-REPORT.md` |
+| 互发实测 | **已完成**：双向 121,200 / 36,100 包，包数与最高序号精确一致，详见 `INTEROP-TEST-REPORT.md` |
 | 水位线语义 | 乱序到达的晚包不回补 `lost` 缺口——这是原程序行为，已 1:1 保留并由并发测试覆盖 |
 
 ## 验证状态

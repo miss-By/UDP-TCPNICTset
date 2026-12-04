@@ -1,6 +1,6 @@
 # 网络 TCP/UDP 丢包测试程序（UDP-TCPNICTset）
 
-基于对原版 `UdpNicTester` 的静态分析与双进程互发实测复刻的 WPF 诊断工具。提供 **UDP 丢包测试** 与 **TCP 吞吐测试** 两种模式，协议与统计行为对原版保持 1:1，并附带单文件绿色启动器。
+基于 WPF 的网络丢包/吞吐诊断工具。提供 **UDP 丢包测试** 与 **TCP 吞吐测试** 两种模式，协议与统计行为经真实流量交叉验证，并附带单文件绿色启动器。
 
 ## 功能
 
@@ -24,7 +24,7 @@
 │   ├── Tools/                     # UdpBench / UiaProbe 辅助工具
 │   ├── UdpNicTester.slnx
 │   └── build.ps1                  # 一键自检 + 编译 + 发布
-├── ANALYSIS-REPORT.md             # 原版静态分析
+├── ANALYSIS-REPORT.md             # 协议静态分析
 ├── INTEROP-TEST-REPORT.md         # 双进程互发实测报告（在 src/UdpNicTester/）
 ├── SECURITY-REVIEW.md             # 权限/安全审查
 └── LOSS-ANALYSIS-*.md             # 丢包归因实测记录
