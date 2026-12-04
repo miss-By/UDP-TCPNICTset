@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>UdpNicTesterGreen</AssemblyName>
+    <RootNamespace>UdpNicTester.Green</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <ApplicationIcon />
+    <StartupObject>UdpNicTester.Green.Program</StartupObject>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- .NET 8 Desktop Runtime 离线安装包，内嵌为资源 -->
+    <EmbeddedResource Include="Resources\runtime-installer.exe" LogicalName="UdpNicTester.Green.Res.runtime-installer.exe" />
+    <!-- framework-dependent 主程序及依赖，内嵌为资源 -->
+    <EmbeddedResource Include="..\publish\UdpNicTester.exe" LogicalName="UdpNicTester.Green.Res.app.UdpNicTester.exe" />
+    <EmbeddedResource Include="..\publish\UdpNicTester.dll" LogicalName="UdpNicTester.Green.Res.app.UdpNicTester.dll" />
+    <EmbeddedResource Include="..\publish\UdpNicTester.Core.dll" LogicalName="UdpNicTester.Green.Res.app.UdpNicTester.Core.dll" />
+    <EmbeddedResource Include="..\publish\UdpNicTester.deps.json" LogicalName="UdpNicTester.Green.Res.app.UdpNicTester.deps.json" />
+    <EmbeddedResource Include="..\publish\UdpNicTester.runtimeconfig.json" LogicalName="UdpNicTester.Green.Res.app.UdpNicTester.runtimeconfig.json" />
+  </ItemGroup>
+</Project>

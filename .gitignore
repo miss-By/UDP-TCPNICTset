@@ -1,0 +1,32 @@
+# ---- 编译中间产物 ----
+**/bin/
+**/obj/
+**/*.pdb
+**/*.cache
+
+# ---- publish 输出（可由源码重新构建）----
+src/UdpNicTester/publish/
+
+# ---- 根目录旧版 compiled 产物 ----
+/UdpNicTester.exe
+/UdpNicTester.dll
+/UdpNicTester.Core.dll
+/UdpNicTester.pdb
+/UdpNicTester.Core.pdb
+/UdpNicTester.deps.json
+/UdpNicTester.runtimeconfig.json
+/windowsdesktop-runtime-8.0.34-win-x64 (1).exe
+
+# ---- 分析过程截图 / UI dump ----
+*.png
+original-ui-dump.txt
+replica-ui-dump*.txt
+
+# ---- 本地工作记忆与构建日志 ----
+.workbuddy/
+*.log
+
+# ---- 系统文件 ----
+Thumbs.db
+Desktop.ini
+.DS_Store

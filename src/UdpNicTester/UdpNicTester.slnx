@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/App/">
+    <Project Path="App/UdpNicTester.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/UdpNicTester.Core.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/UdpNicTester.Tests.csproj" />
+  </Folder>
+</Solution>

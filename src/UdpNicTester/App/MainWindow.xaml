@@ -1,0 +1,278 @@
+<Window x:Class="UdpNicTester.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:UdpNicTester.App"
+        Title="网络TCP/UDP丢包测试程序" Height="900" Width="1180"
+        MinHeight="760" MinWidth="1000"
+        Background="{DynamicResource WindowBackground}"
+        Foreground="{DynamicResource Foreground}">
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubtleForeground}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,14,8"/>
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubtleForeground}"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Background" Value="{DynamicResource HeaderBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 + 模式切换（保留增强功能） -->
+        <DockPanel Grid.Row="0" Margin="2,0,2,8">
+            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                <TextBlock Text="网络TCP/UDP丢包测试程序" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource HeaderForeground}"/>
+                <TextBlock Text="按固定包长和发送周期打 UDP 流。接收端用包序号统计丢包、每秒包数和流量。"
+                           Foreground="{DynamicResource SubtleForeground}" FontSize="11" Margin="0,2,0,0"/>
+                <TextBlock Text="BY-TP" Foreground="{DynamicResource AccentBrush}" FontSize="10" Margin="0,3,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                        HorizontalAlignment="Right">
+                <TextBlock Text="模式" VerticalAlignment="Center" Foreground="{DynamicResource SubtleForeground}" Margin="0,0,8,0"/>
+                <Button x:Name="UdpModeButton" Content="UDP 模式" Click="UdpMode_Click"
+                        Background="{DynamicResource AccentSoftBrush}" FontWeight="Bold" Padding="16,6" Margin="0,0,6,0"/>
+                <Button x:Name="TcpModeButton" Content="TCP 模式" Click="TcpMode_Click"
+                        Padding="16,6" Margin="0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <!-- ============ UDP 模式 ============ -->
+            <Grid x:Name="UdpView">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="220"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 黄色警告框（原版视觉） -->
+                <Border Grid.Row="0" Margin="0,0,0,8" Padding="8,6"
+                        Background="#33FFC107" BorderBrush="#66FFB300" BorderThickness="1" CornerRadius="4">
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Foreground}"
+                               Text="要判断物理网卡丢不丢包，请用两台电脑：接收端先开始监听，发送端再发，目标填对方 IP。同一台电脑把数据发给自己另一块网卡的 IP 时，Windows 会在协议栈内部交付，包不经过网口，结果不能说明网卡有没有问题。包长超过 1472 字节会 IP 分片，分片丢失也会被算成丢包。"/>
+                </Border>
+
+                <!-- 主体：左网卡列表 + 右上发送右下接收 -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,8,0">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock Text="本机网卡" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="刷新" Click="RefreshNics_Click" Padding="6,4"/>
+                                    <Button Content="作为发送网卡" Click="UseAsSender_Click" Padding="6,4"/>
+                                    <Button Content="作为接收网卡" Click="UseAsReceiver_Click" Padding="6,4"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <!-- 原版三行网卡条目：名称 / 描述 / IP+状态+速率 -->
+                            <ListBox x:Name="NicList"
+                                     Background="Transparent" Foreground="{DynamicResource Foreground}"
+                                     BorderBrush="{DynamicResource BorderBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="2,5" HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource Foreground}"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{DynamicResource SubtleForeground}"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                                                <TextBlock Text="{Binding Ip}" Width="116" Foreground="{DynamicResource Foreground}"/>
+                                                <TextBlock Text="{Binding StatusText}" Width="72" Foreground="{DynamicResource SubtleForeground}"/>
+                                                <TextBlock Text="{Binding SpeedText}" Foreground="{DynamicResource SubtleForeground}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="1.35*"/>
+                        <RowDefinition Height="1*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 发送：标签在输入框上方 -->
+                        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,6">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="发送"/>
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="绑定网卡"/>
+                                        <ComboBox x:Name="SendNicCombo" DisplayMemberPath="ComboText" Width="210"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="目标 IP"/>
+                                        <TextBox x:Name="RemoteIpBox" Width="125"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="目标端口"/>
+                                        <TextBox x:Name="RemotePortBox" Width="64"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="包大小（字节）"/>
+                                        <TextBox x:Name="SizeBox" Width="80" TextChanged="SendParam_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="发送周期（毫秒）"/>
+                                        <TextBox x:Name="IntervalBox" Width="80" TextChanged="SendParam_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="每周期包数"/>
+                                        <TextBox x:Name="BurstBox" Width="70" TextChanged="SendParam_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="时长（秒，0=一直）"/>
+                                        <TextBox x:Name="DurationBox" Width="62" TextChanged="SendParam_Changed"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button Content="1500 Hz" Click="Preset1500_Click" Padding="8,3"/>
+                                    <Button Content="1 ms × 1 包" Click="Preset1Ms_Click" Padding="8,3" Margin="0"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="TheoryText" DockPanel.Dock="Top" Margin="0,0,0,6"
+                                           Foreground="{DynamicResource SubtleForeground}" TextWrapping="Wrap"/>
+                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button x:Name="StartSendButton" Content="开始发送" Click="StartSend_Click" Background="{DynamicResource AccentSoftBrush}"/>
+                                    <Button x:Name="StopSendButton" Content="停止发送" Click="StopSend_Click" IsEnabled="False"/>
+                                </StackPanel>
+                                <WrapPanel DockPanel.Dock="Top">
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="当前发送"/>
+                                    <TextBlock x:Name="SendPpsText" Style="{StaticResource StatValue}" Text="0 包/秒"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="当前流量"/>
+                                    <TextBlock x:Name="SendMbpsText" Style="{StaticResource StatValue}" Text="0.00 Mbps"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="累计发送"/>
+                                    <TextBlock x:Name="SendTotalText" Style="{StaticResource StatValue}" Text="0"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="平均 / 失败"/>
+                                    <TextBlock x:Name="SendAvgText" Style="{StaticResource StatValue}" Text="0 包/秒" Margin="0"/>
+                                </WrapPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- 接收：标签在输入框上方 -->
+                        <Border Grid.Row="1" Style="{StaticResource Card}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="接收"/>
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="绑定网卡（先选“所有网卡”确认能收到）"/>
+                                        <ComboBox x:Name="RecvNicCombo" DisplayMemberPath="ComboText" Width="240"/>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Field}">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="监听端口"/>
+                                        <TextBox x:Name="ListenPortBox" Width="80"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button x:Name="StartRecvButton" Content="开始接收" Click="StartRecv_Click" Background="{DynamicResource AccentSoftBrush}"/>
+                                    <Button x:Name="StopRecvButton" Content="停止接收" Click="StopRecv_Click" IsEnabled="False"/>
+                                </StackPanel>
+                                <WrapPanel DockPanel.Dock="Top">
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="当前接收"/>
+                                    <TextBlock x:Name="RecvPpsText" Style="{StaticResource StatValue}" Text="0 包/秒"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="当前流量"/>
+                                    <TextBlock x:Name="RecvMbpsText" Style="{StaticResource StatValue}" Text="0.00 Mbps"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="当前丢包"/>
+                                    <TextBlock x:Name="RecvLossPpsText" Style="{StaticResource StatValue}" Text="0 包/秒"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="累计实收"/>
+                                    <TextBlock x:Name="RecvTotalText" Style="{StaticResource StatValue}" Text="0 包 / 0 B"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="序号缺口"/>
+                                    <TextBlock x:Name="RecvLostText" Style="{StaticResource StatValue}" Text="0"/>
+                                    <TextBlock Style="{StaticResource StatLabel}" Text="丢包率"/>
+                                    <TextBlock x:Name="RecvLossRateText" Style="{StaticResource StatValue}" Text="0.00%" Margin="0"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="RecvExtraText" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Foreground="{DynamicResource SubtleForeground}"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 日志区 220px -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,8,0,6" Padding="8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <TextBlock Text="记录" FontWeight="Bold" DockPanel.Dock="Left"/>
+                            <TextBlock Text="（每秒滚动显示实时速率）" Foreground="{DynamicResource SubtleForeground}"
+                                       FontSize="11" DockPanel.Dock="Left" Margin="6,0,0,0"/>
+                            <Button Content="清空日志" Click="ClearLog_Click" DockPanel.Dock="Right" Padding="6,2" Margin="0"/>
+                        </DockPanel>
+                        <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+                                 Background="Transparent" Foreground="{DynamicResource Foreground}"
+                                 BorderThickness="0" FontFamily="Consolas" FontSize="11"/>
+                    </DockPanel>
+                </Border>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal">
+                    <Button Content="复制结果" Click="CopyReport_Click"/>
+                    <Button Content="导出 CSV" Click="ExportCsv_Click"/>
+                    <Button Content="导出 JSON" Click="ExportJson_Click"/>
+                    <Button x:Name="ThemeButton" Content="主题: 浅色" Click="ThemeButton_Click"/>
+                    <Button Content="关于" Click="About_Click" Margin="0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ TCP 模式 ============ -->
+            <local:TcpPanel x:Name="TcpView" Visibility="Collapsed"/>
+        </Grid>
+    </Grid>
+</Window>
